@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Voice Bridge</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; background: #f4f4f9; }
+        #status { font-size: 1.2em; margin-bottom: 20px; }
+        button { padding: 20px 40px; font-size: 20px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 10px; }
+    </style>
+</head>
+<body>
+    <div id="status">Tap the button and speak.</div>
+    <button id="start-btn">Start Listening</button>
+
+    <script>
+        // REPLACE THIS with your actual Google Apps Script Web App URL from Step 1
+        const GAS_URL = "https://script.google.com/a/macros/mituniversity.edu.in/s/AKfycbys6PSUsfkxj2Z2HRkEufK5q1pAM9NLLaLduWd03XhoKw9LVPYLt4uyUfD48X3Aw3x8ag/exec";
+
+        const btn = document.getElementById('start-btn');
+        const status = document.getElementById('status');
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            status.innerText = "Browser not supported.";
+        } else {
+            const recognition = new SpeechRecognition();
+            
+            btn.onclick = () => {
+                recognition.start();
+                status.innerText = "Listening...";
+            };
+
+            recognition.onresult = (event) => {
+                const text = event.results[0][0].transcript;
+                status.innerText = "Sending: " + text;
+
+                // Send data to GAS using a simple image request (bypasses CORS issues)
+                const finalUrl = GAS_URL + "?speech=" + encodeURIComponent(text);
+                fetch(finalUrl, { mode: 'no-cors' })
+                    .then(() => {
+                        status.innerText = "Sent to Google: " + text;
+                    })
+                    .catch(err => {
+                        status.innerText = "Error sending to Google.";
+                    });
+            };
+        }
+    </script>
+</body>
+</html>
